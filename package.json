@@ -1,0 +1,76 @@
+{
+  "name": "koishi-plugin-chatluna-lorebook",
+  "description": "ChatLuna 世界书与预设管理插件，复用 ChatLuna 原生 lore_books 注入管线",
+  "version": "2.0.0",
+  "main": "lib/index.js",
+  "module": "esm/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./esm/index.js",
+      "require": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "esm",
+    "dist",
+    "client"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yushangjianghe-cell/chatluna-regex-middleware.git"
+  },
+  "homepage": "https://github.com/yushangjianghe-cell/chatluna-regex-middleware#readme",
+  "bugs": {
+    "url": "https://github.com/yushangjianghe-cell/chatluna-regex-middleware/issues"
+  },
+  "keywords": [
+    "chatbot",
+    "koishi",
+    "plugin",
+    "chatluna",
+    "lorebook",
+    "world-info",
+    "preset"
+  ],
+  "peerDependencies": {
+    "@koishijs/plugin-console": "^5.16.0",
+    "koishi": "^4.18.10",
+    "koishi-plugin-chatluna": "^1.4.0"
+  },
+  "devDependencies": {
+    "@koishijs/builder": "^2.0.0",
+    "@koishijs/client": "^5.30.0",
+    "@koishijs/plugin-console": "^5.16.0",
+    "@types/node": "^20.0.0",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "tsc-alias": "^1.8.0",
+    "typescript": "^5.0.0",
+    "vite": "^5.4.11",
+    "vue": "^3.5.30"
+  },
+  "scripts": {
+    "build:server": "tsc && tsc-alias -p tsconfig.json && tsc -p tsconfig.esm.json && tsc-alias -p tsconfig.esm.json",
+    "build:client": "koishi-console build",
+    "build": "npm run build:server && npm run build:client",
+    "build:dev": "tsc --watch",
+    "clean": "rm -rf lib esm dist",
+    "prepublishOnly": "npm run build"
+  },
+  "inject": {
+    "required": [
+      "chatluna"
+    ],
+    "optional": [
+      "console",
+      "server"
+    ]
+  },
+  "koishi": {
+    "browser": true
+  }
+}

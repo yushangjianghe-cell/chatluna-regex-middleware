@@ -1,0 +1,176 @@
+<template>
+  <div class="lb-card">
+    <h2 class="lb-card-title">运行设置</h2>
+
+    <div v-if="loading" class="lb-empty">正在加载配置...</div>
+
+    <template v-else>
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">启用插件</span>
+          <span class="lb-hint">关闭后不再向 ChatLuna 注入任何世界书内容</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.enabled" type="checkbox" />启用</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">注入世界书</span>
+          <span class="lb-hint">通过 ChatLuna 原生 lore_books 管线注入，支持 token 限制与插入位置</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.injectLoreBooks" type="checkbox" />注入</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">注入作者注记</span>
+          <span class="lb-hint">将当前预设中的作者注记交给 ChatLuna authors_note 管线处理</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.injectAuthorsNote" type="checkbox" />注入</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">关键词扫描深度</span>
+          <span class="lb-hint">注入前检查最近多少条历史消息；0 表示全部历史</span>
+        </div>
+        <div class="lb-setting-control">
+          <input v-model.number="form.scanDepth" class="lb-input" type="number" min="0" />
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">嵌套触发</span>
+          <span class="lb-hint">命中的世界书内容里若包含其他关键词，可继续触发下一条</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.recursiveScan" type="checkbox" />允许</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">最大嵌套层数</span>
+          <span class="lb-hint">防止嵌套关键词造成无限循环</span>
+        </div>
+        <div class="lb-setting-control">
+          <input v-model.number="form.maxRecursionDepth" class="lb-input" type="number" min="0" max="8" />
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">完整词匹配</span>
+          <span class="lb-hint">仅当关键词前后不是字母、数字或下划线时命中</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.matchWholeWord" type="checkbox" />启用</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">OneBot 正文清洗</span>
+          <span class="lb-hint">注入前剥离 Markdown、HTML、CQ 码、&#123;&#123;宏&#125;&#125; 等 QQ 不支持的标记，只保留纯文字正文</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.sanitizeForOneBot" type="checkbox" />清洗</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">调试日志</span>
+          <span class="lb-hint">在 Koishi 日志中输出命中条目与数量</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.debug" type="checkbox" />开启</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">运行状态</span>
+          <span class="lb-hint lb-mono">{{ status?.dataFile || '—' }}</span>
+        </div>
+        <div class="lb-setting-control">
+          <span class="lb-tag" :class="status?.chatlunaReady ? 'lb-tag-success' : 'lb-tag-error'">
+            {{ status?.chatlunaReady ? 'ChatLuna 已就绪' : 'ChatLuna 未就绪' }}
+          </span>
+        </div>
+      </div>
+
+      <p v-if="message" class="lb-hint" :style="error ? 'color: var(--lb-error)' : ''">{{ message }}</p>
+
+      <div class="lb-toolbar" style="margin: 24px 0 0">
+        <button class="lb-btn" @click="load">重新读取</button>
+        <button class="lb-btn lb-btn-primary" :disabled="saving" @click="save">
+          {{ saving ? '保存中...' : '保存设置' }}
+        </button>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { api, type PluginConfig, type PluginStatus } from '../api'
+
+defineProps<{ status: PluginStatus | null }>()
+const emit = defineEmits(['change'])
+
+const loading = ref(true)
+const saving = ref(false)
+const error = ref(false)
+const message = ref('')
+
+const form = ref<PluginConfig>({
+  enabled: true,
+  dataFile: '',
+  injectLoreBooks: true,
+  injectAuthorsNote: true,
+  scanDepth: 12,
+  recursiveScan: false,
+  maxRecursionDepth: 2,
+  matchWholeWord: false,
+  sanitizeForOneBot: true,
+  debug: false,
+})
+
+async function load(): Promise<void> {
+  loading.value = true
+  try {
+    Object.assign(form.value, await api.getConfig())
+  } catch (err) {
+    error.value = true
+    message.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function save(): Promise<void> {
+  saving.value = true
+  error.value = false
+  message.value = ''
+  try {
+    await api.setConfig(form.value)
+    message.value = '设置已保存'
+    emit('change')
+  } catch (err) {
+    error.value = true
+    message.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    saving.value = false
+  }
+}
+
+onMounted(load)
+</script>

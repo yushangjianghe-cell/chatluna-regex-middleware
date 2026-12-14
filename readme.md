@@ -1,1 +1,96 @@
-IyBrb2lzaGktcGx1Z2luLWNoYXRsdW5hLXJlZ2V4LW1pZGRsZXdhcmUKCkNoYXRMdW5hIOS4lueVjOS5puS4jumihOiuvueuoeeQhuaPkuS7tuOAguWkjeeUqCBDaGF0THVuYSDljp/nlJ/nmoQgYGxvcmVfYm9va3NgIC8gYGF1dGhvcnNfbm90ZWAg5rOo5YWl566h57q/77yM5Zug5q2kIHRva2VuIOmZkOWItuOAgeaPkuWFpeS9jee9ruOAgeaPkOekuuivjeaooeadv+WFqOmDqOS6pOe7mSBDaGF0THVuYSDlpITnkIbjgIIKCioq5bey5LuO5q2j5YiZ5Lit6Ze05Lu26YeN5Yi2KirvvJrnp7vpmaTmraPliJnop4TliJnlip/og73vvIhRUSAvIE9uZUJvdCDkuI3lhbzlrrnvvInvvIzlj6rkv53nlZnkuJbnlYzkuabkuI7pooTorr7jgILljIXlkI3msr/nlKggYGtvaXNoaS1wbHVnaW4tY2hhdGx1bmEtcmVnZXgtbWlkZGxld2FyZWDvvIzmjqfliLblj7Dot6/lvoTkuLogYC9sb3JlYm9va2DjgIIKCiMjIOWuieijhQoKYGBgYmFzaApucG0gaW5zdGFsbCBrb2lzaGktcGx1Z2luLWNoYXRsdW5hLXJlZ2V4LW1pZGRsZXdhcmUKYGBgCgrkvp3otZbvvJpga29pc2hpIF40LjE4LjEwYOOAgWBrb2lzaGktcGx1Z2luLWNoYXRsdW5hIF4xLjQuMGDvvJvmjqfliLblj7DpobXpnaLpnIDopoEgYEBrb2lzaGlqcy9wbHVnaW4tY29uc29sZSBeNS4xNi4wYOOAggoKIyMg6YWN572uCgpgYGB5YW1sCnBsdWdpbnM6CiAgY2hhdGx1bmEtcmVnZXgtbWlkZGxld2FyZToKICAgIGVuYWJsZWQ6IHRydWUKICAgIGRhdGFGaWxlOiAuL2RhdGEvY2hhdGx1bmEtbG9yZWJvb2svZGF0YS5qc29uCiAgICBpbmplY3RMb3JlQm9va3M6IHRydWUKICAgIGluamVjdEF1dGhvcnNOb3RlOiB0cnVlCiAgICBzY2FuRGVwdGg6IDEyCiAgICBzYW5pdGl6ZUZvck9uZUJvdDogdHJ1ZQpgYGAKCnwg6YWN572u6aG5IHwg6buY6K6kIHwg6K+05piOIHwKfCAtLS0gfCAtLS0gfCAtLS0gfAp8IGBlbmFibGVkYCB8IHRydWUgfCDlkK/nlKjmj5Lku7YgfAp8IGBkYXRhRmlsZWAgfCBgLi9kYXRhL2NoYXRsdW5hLWxvcmVib29rL2RhdGEuanNvbmAgfCDmlbDmja7mlofku7YgfAp8IGBpbmplY3RMb3JlQm9va3NgIHwgdHJ1ZSB8IOmAmui/hyBgbG9yZV9ib29rc2Ag566h57q/5rOo5YWl5ZG95Lit55qE5LiW55WM5LmmIHwKfCBgaW5qZWN0QXV0aG9yc05vdGVgIHwgdHJ1ZSB8IOazqOWFpea/gOa0u+mihOiuvueahOS9nOiAheazqOiusCB8CnwgYHNjYW5EZXB0aGAgfCAxMiB8IOWFs+mUruivjeaJq+aPj+eahOWOhuWPsua2iOaBr+a3seW6pu+8jDAg6KGo56S65YWo6YOoIHwKfCBgcmVjdXJzaXZlU2NhbmAgfCBmYWxzZSB8IOWRveS4reWGheWuuemHjOWQq+WFtuS7luWFs+mUruivjeaXtue7p+e7reinpuWPkSB8CnwgYG1heFJlY3Vyc2lvbkRlcHRoYCB8IDIgfCDltYzlpZfmiavmj4/mnIDlpKflsYLmlbAgfAp8IGBtYXRjaFdob2xlV29yZGAgfCBmYWxzZSB8IOWFs+mUruivjeaMieWujOaVtOivjeWMuemFjSB8CnwgYHNhbml0aXplRm9yT25lQm90YCB8IHRydWUgfCDms6jlhaXliY3muIXmtJfmraPmlofvvIzlj6rkv53nlZkgT25lQm90IC8gUVEg5Y+v5riy5p+T55qE57qv5paH5a2XIHwKfCBgZGVidWdgIHwgZmFsc2UgfCDovpPlh7rlkb3kuK3mnaHnm67kuI7mlbDph4/nmoTosIPor5Xml6Xlv5cgfAoKIyMg5o6n5Yi25Y+wCgrorr/pl64gYC9sb3JlYm9va2DvvIzliIbkuInkuKrpobXnrb7vvJoKCi0gKirkuJbnlYzkuaYqKu+8muadoeebruWinuWIoOaUueafpeOAgeWQr+eUqC/lgZznlKjjgIHmjpLluo/jgIHlhbPplK7or43mkJzntKLjgIHlr7zlhaXlr7zlh7rjgILooajmoLzmmL7npLrphZLppobmnaHnm67nmoQgYGNvbW1lbnRgIOWkh+azqOOAggotICoq6aKE6K6+566h55CGKirvvJrpooTorr7mraPmlofkuI7kvZzogIXms6jorrDnmoTlrZjlj5bjgIHlupTnlKgv5Y+W5raI5r+A5rS76aKE6K6+44CC5bqU55So6aKE6K6+5ZCO5Y+q5rOo5YWl6K+l6aKE6K6+57uR5a6a55qE5LiW55WM5Lmm77yM5pyq5bqU55So5pe25rOo5YWl5YWo6YOo5ZCv55So5p2h55uu44CCCi0gKirov5DooYzorr7nva4qKu+8muS4iui/sOmFjee9rumhueeahOWPr+inhuWMlue8lui+keOAggoKIyMg5a+85YWl5qC85byPCgrmlK/mjIHku6XkuIsgSlNPTiDnu5PmnoTvvIzlr7zlhaXml7bkvJroh6rliqjor4bliKvvvJoKCi0g5pys5o+S5Lu25a+85Ye65qC85byP77yaYHsgIndvcmxkSW5mbyI6IFsuLi5dLCAicHJlc2V0cyI6IFsuLi5dLCAiYWN0aXZlUHJlc2V0SWQiOiAiLi4uIiB9YAotICoqU2lsbHlUYXZlcm4gLyDphZLppobkuJbnlYzkuaYqKu+8mumhtuWxgiBgZW50cmllc2Ag5a+56LGh5oiW5pWw57uE77yM5L6L5aaCCiAgYGBganNvbgogIHsKICAgICJuYW1lIjogIuekuuS+i+S4lueVjOS5piIsCiAgICAiZW50cmllcyI6IHsKICAgICAgIjAiOiB7CiAgICAgICAgInVpZCI6IDAsCiAgICAgICAgImtleSI6IFsi5qOu5p6XIiwgIuWGkumZqSJdLAogICAgICAgICJrZXlzZWNvbmRhcnkiOiBbXSwKICAgICAgICAiY29tbWVudCI6ICLlpIfms6jlkI0iLAogICAgICAgICJjb250ZW50IjogIuato+aWh+KApuKApiIsCiAgICAgICAgImNvbnN0YW50IjogdHJ1ZSwKICAgICAgICAiZGlzYWJsZSI6IGZhbHNlLAogICAgICAgICJvcmRlciI6IDEwMCwKICAgICAgICAicG9zaXRpb24iOiAwLAogICAgICAgICJzY2FuRGVwdGgiOiA0LAogICAgICAgICJjYXNlU2Vuc2l0aXZlIjogZmFsc2UKICAgICAgfQogICAgfQogIH0KICBgYGAKICDlhbzlrrnlrZfmrrXmmKDlsITvvJpga2V5YCArIGBrZXlzZWNvbmRhcnlgIOKGkiDop6blj5Hor43vvJtgY29udGVudGAvYHRleHRgIOKGkiDmraPmlofvvJtgZGlzYWJsZWAg4oaSIOWQr+eUqOeKtuaAge+8m2BvcmRlcmAg4oaSIOmhuuW6j++8m2Bwb3NpdGlvbmAg5pWw5a2X77yIMC8xLzIvNO+8ieKGkiDmj5LlhaXkvY3nva7vvJtgY29tbWVudGAg4oaSIOWkh+azqOS4juadoeebriBpZO+8m2Bwcm9iYWJpbGl0eWAgLyBgdXNlUHJvYmFiaWxpdHlgIOKGkiDmpoLnjofop6blj5HvvJtgbWF0Y2hXaG9sZVdvcmRzYCDihpIg5p2h55uu57qn5a6M5pW06K+N5Yy56YWN44CCCi0g5YW25LuW5bi46KeB5Yir5ZCN77yaYHdvcmxkX2luZm9g44CBYGxvcmVCb29rc2DjgIFgcHJvbXB0c2DjgIIKCuWvvOWFpeaXtuiLpSBpZCDlhrLnqoHkvJroh6rliqjov73liqDml7bpl7TmiLPlkI7nvIDvvIzkuI3kvJropobnm5blt7LmnInmnaHnm67jgIIKCiMjIE9uZUJvdCDmraPmlofmuIXmtJcKCumFkummhuS4lueVjOS5puW4uOWQqyBNYXJrZG93buOAgUhUTUzjgIFDUSDnoIHjgIFge3suLi59fWAg5a6P562J5qCH6K6w77yM6L+Z5Lqb5Lya5bmy5omw5qih5Z6L44CB5Lmf5Lya6K6p5qih5Z6L5Zyo5Zue5aSN6YeM5qih5Lu/5Ye6IFFRIOa4suafk+S4jeS6hueahOagvOW8j+OAguW8gOWQryBgc2FuaXRpemVGb3JPbmVCb3RgIOWQju+8jOazqOWFpeWJjeS8muaKiui/meS6m+agh+iusOWJpeemu+OAgeWPquS/neeVmee6r+aWh+Wtl+ato+aWh++8mgoKLSBDUSDnoIEgYFtDUTouLi5dYAotIOiKseaLrOWPt+Wuj++8iGB7e3VzZXJ9fWAg4oaSIOeUqOaIt++8jGB7e2NoYXJ9fWAg4oaSIOinkuiJsu+8jOWFtuS9meWJpeemu++8iQotIEhUTUwg5qCH562+44CBYDxTVEFSVD5gIC8gYFtJTlNUXWAg562J5o+Q56S66K+N5qCH6K6wCi0gTWFya2Rvd24g5qCH6aKY44CB5YiX6KGo44CB5byV55So44CB5Yqg57KXL+aWnOS9ky/liKDpmaTnur/jgIHku6PnoIHlm7TmoI/jgIHooajmoLznur/jgIHlm77niYfkuI7pk77mjqUKLSDlpJrkvZnnqbrnmb3kuI7mjaLooYzlvZLkuIAKCua4hea0l+WPkeeUn+WcqOWFs+mUruivjeWMuemFjeS5i+WJje+8jOaJq+aPj+S4juazqOWFpeeUqOeahOmDveaYr+e6r+ato+aWh+OAguWFs+mXreivpeW8gOWFs+WImeS/neeVmeWOn+aWh+OAggoKIyMg6K+05piOCgotIOWFs+mUruivjeaMiSoq5a2X6Z2i5paH5pysKirljLnphY3vvIzkuI3kvb/nlKjmraPliJnooajovr7lvI/jgIIKLSBDaGF0THVuYSDljp/nlJ8gYGxvcmVfYm9va3NgIOaciSBgdG9rZW5MaW1pdGAg5LiK6ZmQ77yM6L+H6ZW/55qE5Y2V5p2h5LiW55WM5Lmm5Y+v6IO96KKr6Lez6L+H77yM6K+35ouG5YiG5p2h55uu44CCCi0g5pys5o+S5Lu25LiN5pS55YqoIENoYXRMdW5hIOeahOi/kOihjOWunuS+i+aVsOaNru+8jOaJgOaciemFjee9ruS4juWGheWuuemDveWcqOiHquW3seeahOaVsOaNruaWh+S7tumHjOOAggo=
+# koishi-plugin-chatluna-regex-middleware
+
+ChatLuna 世界书与预设管理插件。复用 ChatLuna 原生的 `lore_books` / `authors_note` 注入管线，因此 token 限制、插入位置、提示词模板全部交给 ChatLuna 处理。
+
+**已从正则中间件重制**：移除正则规则功能（QQ / OneBot 不兼容），只保留世界书与预设。包名沿用 `koishi-plugin-chatluna-regex-middleware`，控制台路径为 `/lorebook`。
+
+## 安装
+
+```bash
+npm install koishi-plugin-chatluna-regex-middleware
+```
+
+依赖：`koishi ^4.18.10`、`koishi-plugin-chatluna ^1.4.0`；控制台页面需要 `@koishijs/plugin-console ^5.16.0`。
+
+## 配置
+
+```yaml
+plugins:
+  chatluna-regex-middleware:
+    enabled: true
+    dataFile: ./data/chatluna-lorebook/data.json
+    injectLoreBooks: true
+    injectAuthorsNote: true
+    scanDepth: 12
+    sanitizeForOneBot: true
+```
+
+| 配置项 | 默认 | 说明 |
+| --- | --- | --- |
+| `enabled` | true | 启用插件 |
+| `dataFile` | `./data/chatluna-lorebook/data.json` | 数据文件 |
+| `injectLoreBooks` | true | 通过 `lore_books` 管线注入命中的世界书 |
+| `injectAuthorsNote` | true | 注入激活预设的作者注记 |
+| `scanDepth` | 12 | 关键词扫描的历史消息深度，0 表示全部 |
+| `recursiveScan` | false | 命中内容里含其他关键词时继续触发 |
+| `maxRecursionDepth` | 2 | 嵌套扫描最大层数 |
+| `matchWholeWord` | false | 关键词按完整词匹配 |
+| `sanitizeForOneBot` | true | 注入前清洗正文，只保留 OneBot / QQ 可渲染的纯文字 |
+| `debug` | false | 输出命中条目与数量的调试日志 |
+
+## 控制台
+
+访问 `/lorebook`，分三个页签：
+
+- **世界书**：条目增删改查、启用/停用、排序、关键词搜索、导入导出。表格显示酒馆条目的 `comment` 备注。
+- **预设管理**：预设正文与作者注记的存取、应用/取消激活预设。应用预设后只注入该预设绑定的世界书，未应用时注入全部启用条目。
+- **运行设置**：上述配置项的可视化编辑。
+
+## 导入格式
+
+支持以下 JSON 结构，导入时会自动识别：
+
+- 本插件导出格式：`{ "worldInfo": [...], "presets": [...], "activePresetId": "..." }`
+- **SillyTavern / 酒馆世界书**：顶层 `entries` 对象或数组，例如
+  ```json
+  {
+    "name": "示例世界书",
+    "entries": {
+      "0": {
+        "uid": 0,
+        "key": ["森林", "冒险"],
+        "keysecondary": [],
+        "comment": "备注名",
+        "content": "正文……",
+        "constant": true,
+        "disable": false,
+        "order": 100,
+        "position": 0,
+        "scanDepth": 4,
+        "caseSensitive": false
+      }
+    }
+  }
+  ```
+  兼容字段映射：`key` + `keysecondary` → 触发词；`content`/`text` → 正文；`disable` → 启用状态；`order` → 顺序；`position` 数字（0/1/2/4）→ 插入位置；`comment` → 备注与条目 id；`probability` / `useProbability` → 概率触发；`matchWholeWords` → 条目级完整词匹配。
+- 其他常见别名：`world_info`、`loreBooks`、`prompts`。
+
+导入时若 id 冲突会自动追加时间戳后缀，不会覆盖已有条目。
+
+## OneBot 正文清洗
+
+酒馆世界书常含 Markdown、HTML、CQ 码、`{{...}}` 宏等标记，这些会干扰模型、也会让模型在回复里模仿出 QQ 渲染不了的格式。开启 `sanitizeForOneBot` 后，注入前会把这些标记剥离、只保留纯文字正文：
+
+- CQ 码 `[CQ:...]`
+- 花括号宏（`{{user}}` → 用户，`{{char}}` → 角色，其余剥离）
+- HTML 标签、`<START>` / `[INST]` 等提示词标记
+- Markdown 标题、列表、引用、加粗/斜体/删除线、代码围栏、表格线、图片与链接
+- 多余空白与换行归一
+
+清洗发生在关键词匹配之前，扫描与注入用的都是纯正文。关闭该开关则保留原文。
+
+## 说明
+
+- 关键词按**字面文本**匹配，不使用正则表达式。
+- ChatLuna 原生 `lore_books` 有 `tokenLimit` 上限，过长的单条世界书可能被跳过，请拆分条目。
+- 本插件不改动 ChatLuna 的运行实例数据，所有配置与内容都在自己的数据文件里。

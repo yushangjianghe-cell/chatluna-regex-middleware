@@ -87,8 +87,22 @@
 
       <div class="lb-setting-row">
         <div class="lb-setting-info">
+          <span class="lb-setting-name">输出日志</span>
+          <span class="lb-hint">normal 每轮结果 / verbose 全链路细节，日志前缀 [lorebook]；也可用 /lorebook/diagnose 查看快照</span>
+        </div>
+        <div class="lb-setting-control">
+          <select v-model="form.logLevel" class="lb-select">
+            <option value="quiet">静默 (quiet)</option>
+            <option value="normal">常规 (normal)</option>
+            <option value="verbose">详细 (verbose)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
           <span class="lb-setting-name">调试日志</span>
-          <span class="lb-hint">在 Koishi 日志中输出命中条目与数量</span>
+          <span class="lb-hint">在 Koishi 日志中额外输出命中条目名</span>
         </div>
         <div class="lb-setting-control">
           <label class="lb-checkbox"><input v-model="form.debug" type="checkbox" />开启</label>
@@ -107,6 +121,23 @@
         </div>
       </div>
 
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
+          <span class="lb-setting-name">生效情况</span>
+          <span class="lb-hint">看插件有没有被触发、有没有真的注入内容</span>
+        </div>
+        <div class="lb-setting-control lb-diagnostics">
+          <div v-if="status?.runtime">
+            <span class="lb-hint">版本 {{ status.runtime.version }} · 日志 {{ status.logLevel || 'normal' }}</span>
+            <span class="lb-hint">对话 {{ status.runtime.chatCount }} 次（{{ status.runtime.lastChatAgo }}） · 注入 {{ status.runtime.injectionCount }} 次（{{ status.runtime.lastInjectionAgo }}）</span>
+            <span v-if="status.runtime.chatCount === 0" class="lb-hint" :style="'color: var(--lb-error)'">before-chat 从未触发：多半是加载了旧版或别名残包</span>
+            <span v-if="status.runtime.lastSkipReason" class="lb-hint" :style="'color: var(--lb-warn, var(--lb-error))'">最近跳过：{{ status.runtime.lastSkipReason }}</span>
+            <span v-if="status.runtime.lastError" class="lb-hint" :style="'color: var(--lb-error)'">最近异常：{{ status.runtime.lastError }}</span>
+          </div>
+          <span v-else class="lb-hint">暂无运行时数据</span>
+        </div>
+      </div>
+
       <p v-if="message" class="lb-hint" :style="error ? 'color: var(--lb-error)' : ''">{{ message }}</p>
 
       <div class="lb-toolbar" style="margin: 24px 0 0">
@@ -121,7 +152,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api, type PluginConfig, type PluginStatus } from '../api'
+import { api, type LogLevel, type PluginConfig, type PluginStatus } from '../api'
 
 defineProps<{ status: PluginStatus | null }>()
 const emit = defineEmits(['change'])
@@ -141,6 +172,7 @@ const form = ref<PluginConfig>({
   maxRecursionDepth: 2,
   matchWholeWord: false,
   sanitizeForOneBot: true,
+  logLevel: 'normal' as LogLevel,
   debug: false,
 })
 

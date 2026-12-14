@@ -554,6 +554,21 @@
   min-width: 200px;
 }
 
+.lb-diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.lb-diagnostics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
 .lb-mono {
   font-family: var(--font-family-code, ui-monospace, SFMono-Regular, Consolas, monospace);
   font-size: 12px;

@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, type PluginStatus } from '../api'
 import WorldInfoManager from '../components/WorldInfoManager.vue'
 import PresetsManager from '../components/PresetsManager.vue'
@@ -81,5 +81,15 @@ const refresh = async () => {
   }
 }
 
-onMounted(refresh)
+let timer: ReturnType<typeof setInterval> | undefined
+
+onMounted(() => {
+  refresh()
+  // 运行时生效情况（对话次数、注入次数）定时刷新，方便边聊天边观察
+  timer = setInterval(refresh, 5000)
+})
+
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
+})
 </script>

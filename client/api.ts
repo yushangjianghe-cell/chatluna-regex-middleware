@@ -32,6 +32,21 @@ export interface Preset {
   updatedAt: number
 }
 
+export type LogLevel = 'quiet' | 'normal' | 'verbose'
+
+export interface RuntimeSnapshot {
+  version: string
+  chatCount: number
+  injectionCount: number
+  lastChatAgo?: string
+  lastInjectionAgo?: string
+  lastSkipReason?: string
+  lastError?: string
+  lastCandidateEntries?: number
+  lastMatchedBooks?: number
+  [key: string]: unknown
+}
+
 export interface PluginStatus {
   pluginEnabled: boolean
   chatlunaReady: boolean
@@ -42,6 +57,9 @@ export interface PluginStatus {
   }
   activePreset: { id: string; name: string } | null
   dataFile: string
+  version?: string
+  logLevel?: LogLevel
+  runtime?: RuntimeSnapshot
 }
 
 export interface PluginConfig {
@@ -54,6 +72,7 @@ export interface PluginConfig {
   maxRecursionDepth: number
   matchWholeWord: boolean
   sanitizeForOneBot: boolean
+  logLevel: LogLevel
   debug: boolean
 }
 

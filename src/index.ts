@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto'
 import type { Config as ConfigType } from './types'
 import { LoreBookStorage } from './storage'
 import { registerLoreBookBridge } from './lorebook'
+import { PLUGIN_VERSION, ago, createLogSink, createRuntime } from './diagnostics'
 
 export const name = 'chatluna-lorebook'
 
@@ -22,6 +23,8 @@ export const schema: Schema<ConfigType> = Schema.object({
   maxRecursionDepth: Schema.number().default(2).min(0).max(8).description('嵌套扫描最大层数'),
   matchWholeWord: Schema.boolean().default(false).description('关键词按完整词匹配'),
   sanitizeForOneBot: Schema.boolean().default(true).description('注入前清洗预设与世界书正文：剥离 Markdown、HTML、CQ 码、花括号宏等 OneBot/QQ 不支持的标记，只保留纯文字正文'),
+  logLevel: Schema.union(['quiet', 'normal', 'verbose']).default('normal')
+    .description('输出日志详细程度：quiet 静默 / normal 每轮对话结果 / verbose 全链路细节（关键词判定、清洗前后、注入内容）'),
   debug: Schema.boolean().default(false).description('启用调试日志'),
 }).description('ChatLuna 世界书与预设管理')
 
@@ -35,14 +38,30 @@ function parseKeys(value: any): string[] {
 
 export function apply(ctx: Context, config: ConfigType): void {
   const logger = ctx.logger('chatluna-lorebook')
+  const sink = createLogSink(logger, config)
+  const runtime = createRuntime()
   const storage = new LoreBookStorage(ctx.baseDir, logger, config.dataFile)
+
+  // 这一条是"插件到底有没有被加载"的判据：日志里没有它，说明加载的就是旧版本或 alias 残包
+  sink.info(`插件已加载 v${PLUGIN_VERSION} | 日志级别=${config.logLevel || 'normal'} | 启用=${config.enabled} | 注入世界书=${config.injectLoreBooks} | 数据文件=${config.dataFile || '(默认)'}`)
 
   ctx.on('ready', async () => {
     await storage.initialize()
-    logger.info('ChatLuna 世界书与预设已就绪')
+    const worldInfo = storage.getAllWorldInfo()
+    const presets = storage.getAllPresets()
+    const active = storage.getActivePreset()
+    const cmReady = Boolean((ctx as any).chatluna?.contextManager)
+    sink.info(`就绪 | 数据文件=${storage.dataFile} | 世界书 ${worldInfo.length} 条(启用 ${worldInfo.filter((item) => item.enabled).length}) | 预设 ${presets.length} 个 | 激活预设=${active?.name || '无'} | contextManager=${cmReady ? '可用' : '不可用'}`)
+    if (!cmReady) sink.warn('未检测到 ChatLuna contextManager，世界书注入将不可用；请确认 chatluna 插件已加载')
+    if (!worldInfo.length && !presets.length) sink.warn('当前没有任何世界书条目或预设，对话时不会注入任何内容')
   })
 
-  if (config.enabled) registerLoreBookBridge(ctx, config, storage, logger)
+  if (config.enabled) {
+    registerLoreBookBridge(ctx, config, storage, logger, sink, runtime)
+    sink.info('已挂载 chatluna/before-chat 监听，等待对话触发')
+  } else {
+    sink.warn('插件处于停用状态，未挂载 chatluna/before-chat 监听')
+  }
 
   const baseDir = typeof __dirname === 'undefined' ? process.cwd() : __dirname
   ctx.inject(['console'], (consoleCtx: any) => {
@@ -55,10 +74,11 @@ export function apply(ctx: Context, config: ConfigType): void {
 
     consoleCtx.console.addListener('lorebook/set-config', async (data: any) => {
       const keys = ['enabled', 'injectLoreBooks', 'injectAuthorsNote', 'scanDepth',
-        'recursiveScan', 'maxRecursionDepth', 'matchWholeWord', 'sanitizeForOneBot', 'debug']
+        'recursiveScan', 'maxRecursionDepth', 'matchWholeWord', 'sanitizeForOneBot', 'logLevel', 'debug']
       keys.forEach((key) => {
         if (data[key] !== undefined) (config as any)[key] = data[key]
       })
+      sink.info(`配置已更新 | 日志级别=${config.logLevel} | 启用=${config.enabled} | 注入世界书=${config.injectLoreBooks} | 清洗=${config.sanitizeForOneBot} | debug=${config.debug}`)
       return { success: true }
     })
 
@@ -143,6 +163,13 @@ export function apply(ctx: Context, config: ConfigType): void {
         },
         activePreset: active ? { id: active.id, name: active.name } : null,
         dataFile: storage.dataFile,
+        version: PLUGIN_VERSION,
+        logLevel: config.logLevel,
+        runtime: {
+          ...runtime,
+          lastChatAgo: ago(runtime.lastChatAt),
+          lastInjectionAgo: ago(runtime.lastInjectionAt),
+        },
       }
     })
 
@@ -177,5 +204,43 @@ export function apply(ctx: Context, config: ConfigType): void {
     serverCtx.server.get('/lorebook/download-all', async (koaCtx: any) => {
       sendJson(koaCtx, 'chatluna-lorebook.json', storage.exportData())
     })
+    // 浏览器直接访问即可拿到运行时诊断快照，用于确认插件是否真的生效
+    serverCtx.server.get('/lorebook/diagnose', async (koaCtx: any) => {
+      const worldInfo = storage.getAllWorldInfo()
+      const presets = storage.getAllPresets()
+      const active = storage.getActivePreset()
+      const cmReady = Boolean((ctx as any).chatluna?.contextManager)
+      const hints: string[] = []
+      if (!config.enabled) hints.push('插件已停用（enabled=false）')
+      if (!config.injectLoreBooks) hints.push('世界书注入已关闭（injectLoreBooks=false）')
+      if (!cmReady) hints.push('ChatLuna contextManager 不可用，注入会跳过')
+      if (!worldInfo.length && !presets.length) hints.push('没有世界书条目或预设，没有内容可注入')
+      if (!runtime.chatCount) hints.push('chatluna/before-chat 从未触发：可能是插件加载的是旧版本，或 ChatLuna 版本不匹配')
+      if (runtime.lastSkipReason) hints.push(`最近一次跳过原因：${runtime.lastSkipReason}`)
+      if (runtime.lastError) hints.push(`最近一次异常：${runtime.lastError}`)
+      if (!hints.length) hints.push('链路正常，最后一次对话已成功注入')
+      sendJson(koaCtx, 'lorebook-diagnose.json', {
+        pluginLoaded: true,
+        version: PLUGIN_VERSION,
+        logLevel: config.logLevel,
+        config: { ...config },
+        chatluna: { contextManager: cmReady },
+        storage: {
+          dataFile: storage.dataFile,
+          totalWorldInfo: worldInfo.length,
+          enabledWorldInfo: worldInfo.filter((item) => item.enabled).length,
+          totalPresets: presets.length,
+          activePreset: active ? { id: active.id, name: active.name, worldInfo: active.worldInfo } : null,
+        },
+        runtime: {
+          ...runtime,
+          startedAtAgo: ago(runtime.startedAt),
+          lastChatAgo: ago(runtime.lastChatAt),
+          lastInjectionAgo: ago(runtime.lastInjectionAt),
+        },
+        hints,
+      })
+    })
+    sink.info('诊断端点已就绪: /lorebook/diagnose')
   })
 }

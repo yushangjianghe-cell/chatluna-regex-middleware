@@ -23,6 +23,7 @@ plugins:
     injectAuthorsNote: true
     scanDepth: 12
     sanitizeForOneBot: true
+    logLevel: normal
 ```
 
 | 配置项 | 默认 | 说明 |
@@ -36,7 +37,8 @@ plugins:
 | `maxRecursionDepth` | 2 | 嵌套扫描最大层数 |
 | `matchWholeWord` | false | 关键词按完整词匹配 |
 | `sanitizeForOneBot` | true | 注入前清洗正文，只保留 OneBot / QQ 可渲染的纯文字 |
-| `debug` | false | 输出命中条目与数量的调试日志 |
+| `logLevel` | normal | 日志详细程度：`quiet` 静默 / `normal` 每轮结果 / `verbose` 全链路细节 |
+| `debug` | false | 额外输出命中条目名 |
 
 ## 控制台
 
@@ -88,6 +90,26 @@ plugins:
 - 多余空白与换行归一
 
 清洗发生在关键词匹配之前，扫描与注入用的都是纯正文。关闭该开关则保留原文。
+
+## 日志与生效诊断
+
+所有日志统一带 `[lorebook]` 前缀，用 `logLevel` 控制详细程度（改动即时生效，无需重启）：
+
+| 级别 | 输出内容 |
+| --- | --- |
+| `quiet` | 只有警告与异常 |
+| `normal` | 插件加载、就绪摘要、每轮对话触发与注入结果、所有跳过原因 |
+| `verbose` | 追加：消息文本预览、条目筛选数量、清洗前后字数、扫描文本、逐条关键词/概率判定、`lore_books` 注入内容预览、作者注记 |
+
+**判断有没有生效，按这个顺序看：**
+
+1. 启动日志里有没有 `[lorebook] 插件已加载 v2.0.1` 和 `[lorebook] 已挂载 chatluna/before-chat 监听`。**没有 = 加载的不是这个版本**（常见于 alias / invalid 残包），日志功能都不会出现。
+2. 就绪日志里的世界书条数、激活预设、`contextManager=可用`。条数为 0 或 contextManager 不可用都会明确告警。
+3. 发一条消息，看 `[lorebook] 收到对话 | cid=...`。**没有这条 = `chatluna/before-chat` 没触发**，属于 ChatLuna 侧事件链问题。
+4. 看结尾是 `注入完成 | 世界书 N 条` 还是 `跳过: ...` / `本轮无注入: ...`，跳过原因会直接写出来（无条目、未命中关键词、无 contextManager 等）。
+5. 浏览器访问 `/lorebook/diagnose` 可拿到运行时 JSON 快照：版本、配置、条目/预设数、累计对话与注入次数、最近一次跳过原因/异常，以及自动生成的排查提示 `hints`。
+
+控制台「运行设置 → 生效情况」每 5 秒刷新一次对话/注入次数，可以边聊天边看数字有没有涨。
 
 ## 说明
 

@@ -51,6 +51,25 @@ export interface Config {
     matchWholeWord: boolean;
     /** 注入前清洗预设与世界书正文，只保留 OneBot 可渲染的纯文字 */
     sanitizeForOneBot: boolean;
+    /** 输出日志详细程度：quiet 静默 / normal 每轮结果 / verbose 全链路细节 */
+    logLevel: LogLevel;
     debug: boolean;
+}
+export type LogLevel = 'quiet' | 'normal' | 'verbose';
+/** 运行时诊断快照，用于 /lorebook/diagnose 与控制台状态页 */
+export interface RuntimeState {
+    version: string;
+    startedAt: number;
+    chatCount: number;
+    lastChatAt?: number;
+    injectionCount: number;
+    lastInjectionAt?: number;
+    lastInjectedBooks: number;
+    lastInjectedAuthorsNote: boolean;
+    lastScanMessages: number;
+    lastCandidateEntries: number;
+    lastMatchedBooks: number;
+    lastSkipReason?: string;
+    lastError?: string;
 }
 //# sourceMappingURL=types.d.ts.map

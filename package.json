@@ -1,7 +1,7 @@
 {
   "name": "koishi-plugin-chatluna-regex-middleware",
   "description": "ChatLuna 世界书与预设管理插件，复用 ChatLuna 原生 lore_books 注入管线",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "main": "lib/index.js",
   "module": "esm/index.js",
   "types": "lib/index.d.ts",

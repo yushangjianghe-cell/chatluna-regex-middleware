@@ -56,6 +56,111 @@ function toEntryArray(value: any): any[] {
   return []
 }
 
+export interface TavernImportInfo {
+  presetName: string
+  blockCount: number
+  totalLength: number
+  skippedEmpty: number
+}
+
+interface ExtractResult {
+  worldInfo: WorldInfoEntry[]
+  presets: Preset[]
+  activePresetId?: string
+  tavern?: TavernImportInfo
+}
+
+/**
+ * SillyTavern / Tavo 的「预设文件」不是本插件的「预设方案」格式。
+ *
+ * 它的顶层 prompts 是几百个提示词块，由 prompt_order 决定哪些启用、
+ * 按什么顺序注入。早期把每个块当成一条预设方案导入，会产生几百条
+ * 只有名字的空壳，且一次只能应用一个，等于整套预设无法生效。
+ * 这里把启用块按酒馆顺序合并成一个预设，导入后自动应用。
+ */
+function parseTavernPreset(data: any, filename?: string): { preset: Preset; info: TavernImportInfo } | null {
+  const prompts: any[] = Array.isArray(data?.prompts) ? data.prompts : []
+  if (!prompts.length) return null
+  const isTavern = prompts.some((item) => item && typeof item === 'object'
+    && typeof item.identifier === 'string'
+    && ('injection_position' in item || 'injection_order' in item || 'system_prompt' in item || 'role' in item))
+  if (!isTavern) return null
+
+  const byId = new Map<string, any>()
+  prompts.forEach((item) => {
+    if (item && typeof item.identifier === 'string') byId.set(item.identifier, item)
+  })
+  const orderList: any[] = Array.isArray(data?.prompt_order)
+    && Array.isArray(data.prompt_order[0]?.order)
+    ? data.prompt_order[0].order
+    : []
+
+  const selected: any[] = []
+  if (orderList.length) {
+    orderList.forEach((item) => {
+      if (!item) return
+      const block = byId.get(String(item.identifier))
+      if (!block) return
+      // prompt_order 是酒馆真正的开关表，优先于 prompts[].enabled
+      const enabled = item.enabled === undefined ? block.enabled : item.enabled
+      if (enabled) selected.push(block)
+    })
+  } else {
+    selected.push(...prompts.filter((item) => item?.enabled))
+  }
+
+  const contents = selected
+    .map((item) => (typeof item.content === 'string' ? item.content.trim() : ''))
+    .filter(Boolean)
+  if (!contents.length) return null
+
+  // 酒馆预设文件常捆绑正则脚本。本插件不执行正则（QQ/OneBot 不兼容），只保留名称供查看。
+  const boundRegex: string[] = []
+  const extensions = data?.extensions || {}
+  const regexSources: any[] = Array.isArray(extensions.regex_scripts)
+    ? extensions.regex_scripts
+    : (Array.isArray(extensions.SPreset?.RegexBinding?.regexes)
+      ? extensions.SPreset.RegexBinding.regexes
+      : [])
+  regexSources.forEach((item) => {
+    const label = item?.scriptName || item?.name
+    if (label && !boundRegex.includes(String(label))) boundRegex.push(String(label))
+  })
+  const regexGroup = extensions.tavo_regex_group
+  if (Array.isArray(regexGroup?.entries)) {
+    regexGroup.entries.forEach((item: any) => {
+      if (item?.name && !boundRegex.includes(String(item.name))) boundRegex.push(String(item.name))
+    })
+  }
+
+  const timestamp = now()
+  const baseName = (filename || '').replace(/\.(json|txt|jsonl)$/i, '').trim()
+  const name = baseName || `酒馆预设 (${contents.length} 块)`
+  const content = contents.join('\n\n')
+  const notes = [`合并 ${contents.length} 个启用提示词块，共 ${content.length} 字`]
+  if (boundRegex.length) notes.push(`捆绑正则 ${boundRegex.length} 条（仅记录，不执行）`)
+  return {
+    preset: {
+      id: `tavern-preset-${timestamp}`,
+      name,
+      description: `酒馆/Tavo 预设：${notes.join('；')}`,
+      content,
+      authorsNote: '',
+      worldInfo: [],
+      boundRegex,
+      enabled: true,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    },
+    info: {
+      presetName: name,
+      blockCount: contents.length,
+      totalLength: content.length,
+      skippedEmpty: selected.length - contents.length,
+    },
+  }
+}
+
 export class LoreBookStorage {
   private worldInfo = new Map<string, WorldInfoEntry>()
   private presets = new Map<string, Preset>()
@@ -144,13 +249,16 @@ export class LoreBookStorage {
       content,
       authorsNote,
       worldInfo: toKeyList(preset.worldInfo ?? preset.world_info ?? preset.loreBooks),
+      boundRegex: Array.isArray(preset.boundRegex)
+        ? preset.boundRegex.map((item: any) => String(item)).filter(Boolean)
+        : [],
       enabled: preset.enabled === undefined ? true : Boolean(preset.enabled),
       createdAt: Number(preset.createdAt) || timestamp,
       updatedAt: Number(preset.updatedAt) || timestamp,
     }
   }
 
-  private extract(data: any): { worldInfo: WorldInfoEntry[]; presets: Preset[]; activePresetId?: string } {
+  private extract(data: any, filename?: string): ExtractResult {
     const worldInfo: WorldInfoEntry[] = []
     const presets: Preset[] = []
 
@@ -177,6 +285,19 @@ export class LoreBookStorage {
     // SillyTavern 导出的世界书：顶层 entries 对象或 worldInfo 对象
     pushWorldInfo(data?.entries)
     pushPresets(data?.presets)
+
+    // 酒馆预设文件：合并成一个预设并自动应用，不能拆成几百条空壳
+    const tavern = parseTavernPreset(data, filename)
+    if (tavern) {
+      // 同一文件里若也带世界书，自动绑定到生成的预设（comment 优先，宽松匹配）
+      tavern.preset.worldInfo = worldInfo.map((entry) => entry.comment || entry.id)
+      return {
+        worldInfo,
+        presets: [tavern.preset],
+        activePresetId: tavern.preset.id,
+        tavern: tavern.info,
+      }
+    }
 
     if (Array.isArray(data?.prompts)) {
       data.prompts.forEach((item: any, index: number) => {
@@ -237,8 +358,8 @@ export class LoreBookStorage {
     return this.snapshot()
   }
 
-  async importData(payload: any): Promise<{ worldInfo: number; presets: number }> {
-    const extracted = this.extract(payload)
+  async importData(payload: any, filename?: string): Promise<{ worldInfo: number; presets: number; tavern?: TavernImportInfo }> {
+    const extracted = this.extract(payload, filename)
     for (const entry of extracted.worldInfo) {
       const id = this.worldInfo.has(entry.id) ? `${entry.id}-${now()}` : entry.id
       this.worldInfo.set(id, { ...entry, id })
@@ -251,7 +372,52 @@ export class LoreBookStorage {
       this.activePresetId = extracted.activePresetId
     }
     await this.save()
-    return { worldInfo: extracted.worldInfo.length, presets: extracted.presets.length }
+    return {
+      worldInfo: extracted.worldInfo.length,
+      presets: extracted.presets.length,
+      tavern: extracted.tavern,
+    }
+  }
+
+  /**
+   * 去掉完全重复的预设：名称、正文、作者注记、绑定世界书都相同才算重复，
+   * 保留 updatedAt 最新的一条。当前激活的预设若被删，自动指向保留项。
+   */
+  async dedupePresets(): Promise<{ removed: number; kept: number }> {
+    const groups = new Map<string, Preset[]>()
+    for (const preset of this.presets.values()) {
+      const key = JSON.stringify([
+        preset.name.trim(),
+        preset.content,
+        preset.authorsNote,
+        [...preset.worldInfo].sort(),
+      ])
+      const group = groups.get(key) || []
+      group.push(preset)
+      groups.set(key, group)
+    }
+    let removed = 0
+    for (const group of groups.values()) {
+      if (group.length < 2) continue
+      group.sort((a, b) => b.updatedAt - a.updatedAt)
+      const keep = group[0]
+      for (const dup of group.slice(1)) {
+        this.presets.delete(dup.id)
+        if (this.activePresetId === dup.id) this.activePresetId = keep.id
+        removed++
+      }
+    }
+    if (removed) await this.save()
+    return { removed, kept: this.presets.size }
+  }
+
+  /** 清空全部预设（用于修掉早期误导入产生的几百条空壳预设）。 */
+  async clearPresets(): Promise<number> {
+    const count = this.presets.size
+    this.presets.clear()
+    this.activePresetId = undefined
+    await this.save()
+    return count
   }
 
   getAllWorldInfo(): WorldInfoEntry[] {

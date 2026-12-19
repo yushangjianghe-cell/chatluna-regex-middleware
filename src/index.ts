@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto'
 import type { Config as ConfigType } from './types'
 import { LoreBookStorage } from './storage'
 import { registerLoreBookBridge } from './lorebook'
+import { registerCharacterBridge } from './character'
 import { PLUGIN_VERSION, ago, createLogSink, createRuntime } from './diagnostics'
 
 export const name = 'chatluna-lorebook'
@@ -18,6 +19,7 @@ export const schema: Schema<ConfigType> = Schema.object({
   dataFile: Schema.string().default('./data/chatluna-lorebook/data.json').description('世界书与预设数据文件'),
   injectLoreBooks: Schema.boolean().default(true).description('将命中的世界书注入 ChatLuna 上下文'),
   injectAuthorsNote: Schema.boolean().default(true).description('注入激活预设中的作者注记'),
+  characterBridge: Schema.boolean().default(true).description('向 chatluna-character 伪装插件注册 {lorebook()} 等模板函数，让角色预设也能读世界书（需在 character 预设里写占位符）'),
   scanDepth: Schema.number().default(12).min(0).description('关键词扫描的消息深度，0 表示全部'),
   recursiveScan: Schema.boolean().default(false).description('允许嵌套关键词触发其他世界书'),
   maxRecursionDepth: Schema.number().default(2).min(0).max(8).description('嵌套扫描最大层数'),
@@ -43,7 +45,7 @@ export function apply(ctx: Context, config: ConfigType): void {
   const storage = new LoreBookStorage(ctx.baseDir, logger, config.dataFile)
 
   // 这一条是"插件到底有没有被加载"的判据：日志里没有它，说明加载的就是旧版本或 alias 残包
-  sink.info(`插件已加载 v${PLUGIN_VERSION} | 日志级别=${config.logLevel || 'normal'} | 启用=${config.enabled} | 注入世界书=${config.injectLoreBooks} | 数据文件=${config.dataFile || '(默认)'}`)
+  sink.info(`插件已加载 v${PLUGIN_VERSION} | 日志级别=${config.logLevel || 'normal'} | 启用=${config.enabled} | 注入世界书=${config.injectLoreBooks} | character桥接=${config.characterBridge !== false ? '开' : '关'} | 数据文件=${config.dataFile || '(默认)'}`)
 
   ctx.on('ready', async () => {
     await storage.initialize()
@@ -63,6 +65,12 @@ export function apply(ctx: Context, config: ConfigType): void {
     sink.warn('插件处于停用状态，未挂载 chatluna/before-chat 监听')
   }
 
+  if (config.enabled && config.characterBridge !== false) {
+    registerCharacterBridge(ctx, config, storage, logger, sink)
+  } else if (config.characterBridge === false) {
+    sink.warn('character 桥接已关闭（characterBridge=false），{lorebook()} 函数不可用')
+  }
+
   const baseDir = typeof __dirname === 'undefined' ? process.cwd() : __dirname
   ctx.inject(['console'], (consoleCtx: any) => {
     consoleCtx.console.addEntry({
@@ -73,7 +81,7 @@ export function apply(ctx: Context, config: ConfigType): void {
     consoleCtx.console.addListener('lorebook/get-config', async () => ({ ...config }))
 
     consoleCtx.console.addListener('lorebook/set-config', async (data: any) => {
-      const keys = ['enabled', 'injectLoreBooks', 'injectAuthorsNote', 'scanDepth',
+      const keys = ['enabled', 'injectLoreBooks', 'injectAuthorsNote', 'characterBridge', 'scanDepth',
         'recursiveScan', 'maxRecursionDepth', 'matchWholeWord', 'sanitizeForOneBot', 'logLevel', 'debug']
       keys.forEach((key) => {
         if (data[key] !== undefined) (config as any)[key] = data[key]
@@ -148,6 +156,16 @@ export function apply(ctx: Context, config: ConfigType): void {
       await storage.clearActivePreset()
       return { success: true }
     })
+    consoleCtx.console.addListener('lorebook/clear-presets', async () => {
+      const count = await storage.clearPresets()
+      sink.info(`已清空全部预设 ${count} 条，并取消当前激活预设`)
+      return { success: true, count }
+    })
+    consoleCtx.console.addListener('lorebook/dedupe-presets', async () => {
+      const result = await storage.dedupePresets()
+      sink.info(`预设去重完成 | 删除 ${result.removed} 条重复，保留 ${result.kept} 条`)
+      return { success: true, ...result }
+    })
 
     consoleCtx.console.addListener('lorebook/get-status', async () => {
       const worldInfo = storage.getAllWorldInfo()
@@ -177,11 +195,13 @@ export function apply(ctx: Context, config: ConfigType): void {
       if (!data?.content) throw new Error('未读取到文件内容')
       try {
         const payload = JSON.parse(data.content)
-        const result = await storage.importData(payload)
-        return {
-          success: true,
-          message: `导入完成：世界书 ${result.worldInfo} 条，预设 ${result.presets} 个`,
+        const result = await storage.importData(payload, data.filename)
+        let message = `导入完成：世界书 ${result.worldInfo} 条，预设 ${result.presets} 个`
+        if (result.tavern) {
+          message += `；识别为酒馆/Tavo 预设文件，已把 ${result.tavern.blockCount} 个启用提示词块合并为「${result.tavern.presetName}」(${result.tavern.totalLength} 字) 并自动应用`
         }
+        sink.info(message)
+        return { success: true, message }
       } catch (error: any) {
         logger.error('导入失败:', error)
         throw new Error(error?.message || '文件格式错误')
@@ -213,7 +233,8 @@ export function apply(ctx: Context, config: ConfigType): void {
       const hints: string[] = []
       if (!config.enabled) hints.push('插件已停用（enabled=false）')
       if (!config.injectLoreBooks) hints.push('世界书注入已关闭（injectLoreBooks=false）')
-      if (!cmReady) hints.push('ChatLuna contextManager 不可用，注入会跳过')
+      if (config.characterBridge === false) hints.push('character 桥接已关闭（characterBridge=false）')
+      if (!cmReady) hints.push('ChatLuna contextManager 不可用，注入会跳过；character 的 {lorebook()} 函数不依赖 contextManager，仍可用')
       if (!worldInfo.length && !presets.length) hints.push('没有世界书条目或预设，没有内容可注入')
       if (!runtime.chatCount) hints.push('chatluna/before-chat 从未触发：可能是插件加载的是旧版本，或 ChatLuna 版本不匹配')
       if (runtime.lastSkipReason) hints.push(`最近一次跳过原因：${runtime.lastSkipReason}`)
@@ -224,7 +245,11 @@ export function apply(ctx: Context, config: ConfigType): void {
         version: PLUGIN_VERSION,
         logLevel: config.logLevel,
         config: { ...config },
-        chatluna: { contextManager: cmReady },
+        chatluna: {
+          contextManager: cmReady,
+          promptRenderer: Boolean((ctx as any).chatluna?.promptRenderer?.registerFunctionProvider),
+          characterBridge: config.enabled && config.characterBridge !== false,
+        },
         storage: {
           dataFile: storage.dataFile,
           totalWorldInfo: worldInfo.length,

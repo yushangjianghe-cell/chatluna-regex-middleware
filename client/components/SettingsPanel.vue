@@ -37,6 +37,16 @@
 
       <div class="lb-setting-row">
         <div class="lb-setting-info">
+          <span class="lb-setting-name">character 世界书桥接</span>
+          <span class="lb-hint">给 chatluna-character 伪装插件注册 &#123;lorebook()&#125; / &#123;world_info()&#125; 等模板函数；需在 character 预设的 input 或 system 里写占位符才会生效</span>
+        </div>
+        <div class="lb-setting-control">
+          <label class="lb-checkbox"><input v-model="form.characterBridge" type="checkbox" />启用</label>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
           <span class="lb-setting-name">关键词扫描深度</span>
           <span class="lb-hint">注入前检查最近多少条历史消息；0 表示全部历史</span>
         </div>
@@ -123,6 +133,18 @@
 
       <div class="lb-setting-row">
         <div class="lb-setting-info">
+          <span class="lb-setting-name">character 桥接</span>
+          <span class="lb-hint lb-mono">&#123;lorebook()&#125; · &#123;world_info()&#125; · &#123;lorebook_preset()&#125; · &#123;lorebook_authors_note()&#125;</span>
+        </div>
+        <div class="lb-setting-control">
+          <span class="lb-tag" :class="form.characterBridge ? 'lb-tag-success' : 'lb-tag-error'">
+            {{ form.characterBridge ? '函数已注册' : '已关闭' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="lb-setting-row">
+        <div class="lb-setting-info">
           <span class="lb-setting-name">生效情况</span>
           <span class="lb-hint">看插件有没有被触发、有没有真的注入内容</span>
         </div>
@@ -167,6 +189,7 @@ const form = ref<PluginConfig>({
   dataFile: '',
   injectLoreBooks: true,
   injectAuthorsNote: true,
+  characterBridge: true,
   scanDepth: 12,
   recursiveScan: false,
   maxRecursionDepth: 2,

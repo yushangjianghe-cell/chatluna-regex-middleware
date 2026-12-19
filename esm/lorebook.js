@@ -1,11 +1,11 @@
 import { toPlainBody } from './sanitize';
 import { createLogSink, createRuntime, preview } from './diagnostics';
 /** 按配置决定是否清洗正文，只保留 OneBot 可正确渲染的纯文字。 */
-function prepareBody(text, config) {
+export function prepareBody(text, config) {
     const value = text || '';
     return config.sanitizeForOneBot ? toPlainBody(value) : value;
 }
-function messageText(message) {
+export function messageText(message) {
     const content = message?.content;
     if (typeof content === 'string')
         return content;
@@ -18,7 +18,7 @@ function messageText(message) {
     }
     return '';
 }
-function isWordChar(char) {
+export function isWordChar(char) {
     if (!char)
         return false;
     return (char >= 'a' && char <= 'z')
@@ -27,7 +27,7 @@ function isWordChar(char) {
         || char === '_'
         || char.charCodeAt(0) > 127;
 }
-function containsKeyword(text, keyword, caseSensitive, wholeWord) {
+export function containsKeyword(text, keyword, caseSensitive, wholeWord) {
     if (!keyword)
         return false;
     const haystack = caseSensitive ? text : text.toLowerCase();
@@ -67,12 +67,19 @@ export function registerLoreBookBridge(ctx, config, storage, logger, sink = crea
         }
         try {
             const activePreset = storage.getActivePreset();
-            const allowedIds = activePreset?.worldInfo?.length
-                ? new Set(activePreset.worldInfo)
+            const allowed = activePreset?.worldInfo?.length
+                ? new Set(activePreset.worldInfo.map((item) => String(item).trim()).filter(Boolean))
                 : undefined;
-            sink.verbose(`激活预设=${activePreset?.name || '无'} | 世界书范围=${allowedIds ? `仅绑定 ${allowedIds.size} 条` : '全部启用条目'}`);
+            sink.verbose(`激活预设=${activePreset?.name || '无'} | 世界书范围=${allowed ? `仅绑定 ${allowed.size} 条` : '全部启用条目'}`);
             const allEntries = storage.getAllWorldInfo();
-            const inScope = allEntries.filter((entry) => entry.enabled && (!allowedIds || allowedIds.has(entry.id)));
+            const inScope = allEntries.filter((entry) => {
+                if (!entry.enabled)
+                    return false;
+                if (!allowed)
+                    return true;
+                // 绑定项可能是条目 id，也可能是酒馆 comment/条目名；宽松匹配避免导入后 id 变化导致失联
+                return allowed.has(entry.id) || allowed.has(entry.comment || '');
+            });
             const rawLength = inScope.reduce((sum, entry) => sum + (entry.content?.length || 0), 0);
             const entries = inScope
                 // 清洗在匹配之前完成，确保扫描与注入都用纯正文

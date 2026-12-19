@@ -1,7 +1,7 @@
 import type { Logger } from 'koishi'
 import type { Config, LogLevel, RuntimeState } from './types'
 
-export const PLUGIN_VERSION = '2.0.1'
+export const PLUGIN_VERSION = '2.0.4'
 export const LOG_PREFIX = '[lorebook]'
 
 export function createRuntime(): RuntimeState {

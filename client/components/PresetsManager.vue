@@ -3,7 +3,7 @@
     <div class="lb-toolbar">
       <div>
         <h2 class="lb-card-title" style="margin: 0">预设方案</h2>
-        <span class="lb-hint">预设可绑定一组世界书，并可附带常驻正文与作者注记</span>
+        <span class="lb-hint">只有点「应用」的预设才会生效；「启用/停用」只是标记，不决定注入</span>
       </div>
       <div class="lb-toolbar-group">
         <input
@@ -16,6 +16,8 @@
         <button class="lb-btn" @click="fileInput?.click()">导入</button>
         <button class="lb-btn" @click="api.downloadPresets().catch(showError)">导出</button>
         <button class="lb-btn" @click="api.downloadAll().catch(showError)">导出全部数据</button>
+        <button class="lb-btn" @click="dedupe">预设去重</button>
+        <button class="lb-btn lb-btn-text lb-btn-danger" @click="clearAll">清空全部预设</button>
         <button class="lb-btn lb-btn-primary" @click="openCreate">新建预设</button>
       </div>
     </div>
@@ -44,7 +46,10 @@
               <span v-if="activeId === preset.id" class="lb-tag lb-tag-success" style="margin-left: 8px">当前生效</span>
             </td>
             <td class="lb-td"><span class="lb-cell-content">{{ preset.description || '—' }}</span></td>
-            <td class="lb-td">{{ preset.worldInfo.length }} 条</td>
+            <td class="lb-td">
+              {{ preset.worldInfo.length }} 条
+              <span v-if="preset.boundRegex?.length" class="lb-hint" style="display: block">捆绑正则 {{ preset.boundRegex.length }} 条（仅记录）</span>
+            </td>
             <td class="lb-td">
               <label class="lb-checkbox">
                 <input type="checkbox" :checked="preset.enabled" @change="toggle(preset)" />
@@ -100,7 +105,7 @@
                   <div class="lb-checkbox-list">
                     <label v-for="entry in worldInfo" :key="entry.id" class="lb-checkbox">
                       <input type="checkbox" :value="entry.id" v-model="form.worldInfo" />
-                      {{ entry.keys.join('、') || '常驻条目' }} — {{ entry.content.slice(0, 32) }}
+                      {{ entry.comment || entry.keys.join('、') || '常驻条目' }} — {{ entry.content.slice(0, 32) }}
                     </label>
                     <span v-if="!worldInfo.length" class="lb-hint">暂无世界书条目</span>
                   </div>
@@ -251,6 +256,30 @@ async function remove(preset: Preset): Promise<void> {
   if (!window.confirm(`删除预设「${preset.name}」？`)) return
   try {
     await api.deletePreset(preset.id)
+    await load()
+    emit('change')
+  } catch (err) {
+    showError(err)
+  }
+}
+
+async function dedupe(): Promise<void> {
+  if (!window.confirm('删除内容完全相同的重复预设（名称、正文、作者注记、绑定世界书都一样），只保留最新的一条？')) return
+  try {
+    const result = await api.dedupePresets()
+    window.alert(`已删除 ${result.removed} 条重复预设，现有 ${result.kept} 条`)
+    await load()
+    emit('change')
+  } catch (err) {
+    showError(err)
+  }
+}
+
+async function clearAll(): Promise<void> {
+  if (!window.confirm('确定清空全部预设吗？当前应用中的预设也会被取消。世界书条目不受影响，建议先点「导出全部数据」备份。')) return
+  try {
+    const result = await api.clearPresets()
+    window.alert(`已清空 ${result.count} 条预设`)
     await load()
     emit('change')
   } catch (err) {

@@ -27,6 +27,7 @@ export interface Preset {
   content: string
   authorsNote: string
   worldInfo: string[]
+  boundRegex?: string[]
   enabled: boolean
   createdAt: number
   updatedAt: number
@@ -67,6 +68,7 @@ export interface PluginConfig {
   dataFile: string
   injectLoreBooks: boolean
   injectAuthorsNote: boolean
+  characterBridge: boolean
   scanDepth: number
   recursiveScan: boolean
   maxRecursionDepth: number
@@ -120,6 +122,10 @@ export const api = {
     send<{ success: boolean; name: string }>('lorebook/apply-preset', { id }),
 
   clearActivePreset: () => send<{ success: boolean }>('lorebook/clear-preset'),
+
+  clearPresets: () => send<{ success: boolean; count: number }>('lorebook/clear-presets'),
+
+  dedupePresets: () => send<{ success: boolean; removed: number; kept: number }>('lorebook/dedupe-presets'),
 
   getStatus: () => send<PluginStatus>('lorebook/get-status'),
 

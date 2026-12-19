@@ -36,7 +36,10 @@ export interface Preset {
   content: string
   /** 作者注记正文，注入到 ChatLuna 的 authors_note 管线 */
   authorsNote: string
+  /** 绑定世界书：既接受条目 id，也接受酒馆 comment/条目名（宽松匹配） */
   worldInfo: string[]
+  /** 酒馆预设文件里捆绑的正则名称，仅作记录展示，不执行（QQ/OneBot 不兼容） */
+  boundRegex?: string[]
   enabled: boolean
   createdAt: number
   updatedAt: number
@@ -54,6 +57,8 @@ export interface Config {
   dataFile: string
   injectLoreBooks: boolean
   injectAuthorsNote: boolean
+  /** 向 chatluna-character 注册 {lorebook()} 等模板函数 */
+  characterBridge: boolean
   scanDepth: number
   recursiveScan: boolean
   maxRecursionDepth: number

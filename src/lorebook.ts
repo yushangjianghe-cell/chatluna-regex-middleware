@@ -5,12 +5,12 @@ import { toPlainBody } from './sanitize'
 import { createLogSink, createRuntime, preview, type LogSink } from './diagnostics'
 
 /** 按配置决定是否清洗正文，只保留 OneBot 可正确渲染的纯文字。 */
-function prepareBody(text: string | undefined, config: Config): string {
+export function prepareBody(text: string | undefined, config: Config): string {
   const value = text || ''
   return config.sanitizeForOneBot ? toPlainBody(value) : value
 }
 
-function messageText(message: any): string {
+export function messageText(message: any): string {
   const content = message?.content
   if (typeof content === 'string') return content
   if (Array.isArray(content)) {
@@ -22,7 +22,7 @@ function messageText(message: any): string {
   return ''
 }
 
-function isWordChar(char: string): boolean {
+export function isWordChar(char: string): boolean {
   if (!char) return false
   return (char >= 'a' && char <= 'z')
     || (char >= 'A' && char <= 'Z')
@@ -31,7 +31,7 @@ function isWordChar(char: string): boolean {
     || char.charCodeAt(0) > 127
 }
 
-function containsKeyword(text: string, keyword: string, caseSensitive: boolean, wholeWord: boolean): boolean {
+export function containsKeyword(text: string, keyword: string, caseSensitive: boolean, wholeWord: boolean): boolean {
   if (!keyword) return false
   const haystack = caseSensitive ? text : text.toLowerCase()
   const needle = caseSensitive ? keyword : keyword.toLowerCase()
@@ -82,14 +82,18 @@ export function registerLoreBookBridge(
 
     try {
       const activePreset = storage.getActivePreset()
-      const allowedIds = activePreset?.worldInfo?.length
-        ? new Set(activePreset.worldInfo)
+      const allowed = activePreset?.worldInfo?.length
+        ? new Set(activePreset.worldInfo.map((item) => String(item).trim()).filter(Boolean))
         : undefined
-      sink.verbose(`激活预设=${activePreset?.name || '无'} | 世界书范围=${allowedIds ? `仅绑定 ${allowedIds.size} 条` : '全部启用条目'}`)
+      sink.verbose(`激活预设=${activePreset?.name || '无'} | 世界书范围=${allowed ? `仅绑定 ${allowed.size} 条` : '全部启用条目'}`)
 
       const allEntries = storage.getAllWorldInfo()
-      const inScope = allEntries.filter((entry) =>
-        entry.enabled && (!allowedIds || allowedIds.has(entry.id)))
+      const inScope = allEntries.filter((entry) => {
+        if (!entry.enabled) return false
+        if (!allowed) return true
+        // 绑定项可能是条目 id，也可能是酒馆 comment/条目名；宽松匹配避免导入后 id 变化导致失联
+        return allowed.has(entry.id) || allowed.has(entry.comment || '')
+      })
       const rawLength = inScope.reduce((sum, entry) => sum + (entry.content?.length || 0), 0)
 
       const entries = inScope

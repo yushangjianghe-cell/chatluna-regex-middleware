@@ -581,7 +581,13 @@
   }
 }
 
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
+  /* Koishi 窄屏把 .main-container 设为 fixed 全宽，活动栏(z-index 100)浮在内容上。
+     原生页面靠 --activity-width 避开；仅用 --card-margin 会被盖住左边缘。 */
+  .lb-page {
+    padding-left: calc(var(--activity-width, 3.5rem) + var(--card-margin, 1.5rem));
+  }
+
   .lb-form-grid {
     grid-template-columns: 1fr;
   }

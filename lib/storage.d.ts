@@ -1,5 +1,11 @@
 import { Logger } from 'koishi';
 import type { LoreBookData, Preset, WorldInfoEntry } from './types';
+export interface TavernImportInfo {
+    presetName: string;
+    blockCount: number;
+    totalLength: number;
+    skippedEmpty: number;
+}
 export declare class LoreBookStorage {
     private root;
     private logger;
@@ -15,10 +21,21 @@ export declare class LoreBookStorage {
     private snapshot;
     save(): Promise<void>;
     exportData(): LoreBookData;
-    importData(payload: any): Promise<{
+    importData(payload: any, filename?: string): Promise<{
         worldInfo: number;
         presets: number;
+        tavern?: TavernImportInfo;
     }>;
+    /**
+     * 去掉完全重复的预设：名称、正文、作者注记、绑定世界书都相同才算重复，
+     * 保留 updatedAt 最新的一条。当前激活的预设若被删，自动指向保留项。
+     */
+    dedupePresets(): Promise<{
+        removed: number;
+        kept: number;
+    }>;
+    /** 清空全部预设（用于修掉早期误导入产生的几百条空壳预设）。 */
+    clearPresets(): Promise<number>;
     getAllWorldInfo(): WorldInfoEntry[];
     getWorldInfo(id: string): WorldInfoEntry | undefined;
     addWorldInfo(entry: Omit<WorldInfoEntry, 'createdAt' | 'updatedAt'>): Promise<WorldInfoEntry>;

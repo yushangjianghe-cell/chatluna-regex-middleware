@@ -1,6 +1,6 @@
 import type { Logger } from 'koishi';
 import type { Config, RuntimeState } from './types';
-export declare const PLUGIN_VERSION = "2.0.1";
+export declare const PLUGIN_VERSION = "2.0.4";
 export declare const LOG_PREFIX = "[lorebook]";
 export declare function createRuntime(): RuntimeState;
 export interface LogSink {
